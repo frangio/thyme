@@ -202,7 +202,8 @@ denotation:
   (opaqueImportedSucc `⟨41⟩).den
 
 Note: The following definitions were not unfolded because their definition is not exposed:
-  opaqueImportedSucc ↦ 4 -/
+  Thyme.Staged.den ↦ 1
+  opaqueImportedSucc ↦ 8 -/
 #guard_msgs in
 #check ~(opaqueImportedSucc `⟨41⟩)
 
@@ -300,10 +301,7 @@ def npowCode [Staged] {α : Code Type} (iMul : Code (Mul ~α))
 #guard_staged fun (x : Int) => ~(npowCode `⟨Int.instMul⟩ `⟨instOfNat⟩ `⟨x⟩ 3) =ₛ
   fun (x : Int) => 1 * x * x * x
 
-/-- Exercises well-founded recursion in a staged function. `@[semireducible]` is
-needed for the coherence check, which compares the generated code to its
-denotation at default transparency. -/
-@[semireducible]
+/-- Exercises well-founded recursion in a staged function. -/
 def zpowRecCode [Staged] {α : Code Type} (iMul : Code (Mul ~α))
     (iOne : Code (OfNat ~α (nat_lit 1))) (iDiv : Code (Div ~α)) (x : Code ~α) (n : Int) :
     Code ~α :=

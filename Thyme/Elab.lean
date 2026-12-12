@@ -47,6 +47,12 @@ def checkCoherence : Lean.Option Bool where
   name := `thyme.checkCoherence
   defValue := false
 
+/-- Definitional equality as decided by the kernel. The terms must not contain
+metavariables. -/
+def isDefEqKernel (a b : Expr) : MetaM Bool := do
+  let lctx ← instantiateLCtxMVars (← getLCtx)
+  ofExceptKernelException <| Kernel.isDefEq (← getEnv) lctx a b
+
 def isStagedDen (instStaged : Expr) : MetaM Bool :=
   withNewMCtxDepth <| isDefEq instStaged (mkConst ``Staged.den)
 
@@ -234,9 +240,9 @@ def elabSplice : TermElab := fun stx expectedType? => do
       if ← checkCoherence.getM then
         let code ← code.replaceFVarsM #[instStaged, hDen]
           #[mkConst ``Staged.den, mkConst ``Staged.Den.intro]
-        let denotation ← mkAppM ``Code.den #[code]
+        let denotation ← instantiateMVars (← mkAppM ``Code.den #[code])
         withNewMCtxDepth do
-          unless ← isDefEq result denotation do
+          unless ← isDefEqKernel result denotation do
             let note ← mkUnfoldAxiomsNote result denotation
             throwError m!"generated code is not definitionally equal to its denotation\n\
               generated:{indentExpr result}\n\
